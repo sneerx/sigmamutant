@@ -20,18 +20,18 @@ trees in `SigmaHQ/sigma` at commit
 | --- | ---: | ---: |
 | Parsed single-document YAML rules | 3,757 | 100.0% |
 | Passed SigmaMutant's declared subset | 2,611 | 69.5% |
-| Also validated by the pySigma/Azuma stack | 2,609 | 69.4% |
-| Contained at least one current mutation site | 2,463 | 65.6% |
+| Also validated by the pySigma/Azuma stack | 2,610 | 69.5% |
+| Contained at least one current mutation site | 2,464 | 65.6% |
 | Supported but had no current mutation site | 146 | 3.9% |
 
-The applicable rules exposed **40,603 deterministic first-order mutation
+The applicable rules exposed **40,679 deterministic first-order mutation
 sites**:
 
 | Operator | Generated sites |
 | --- | ---: |
-| `delete_list_item` | 27,583 |
-| `modifier_to_exact` | 4,908 |
-| `delete_predicate` | 4,525 |
+| `delete_list_item` | 27,607 |
+| `modifier_to_exact` | 4,934 |
+| `delete_predicate` | 4,551 |
 | `list_any_to_all` | 2,142 |
 | `condition_and_to_or` | 825 |
 | `condition_remove_not` | 620 |
@@ -72,7 +72,7 @@ The external corpus produced these aggregate rejection categories:
 | Keyword-only selector, outside the current field-mapping subset | 979 |
 | Sigma value placeholder | 90 |
 | Unsupported modifier | 77 |
-| Accepted subset but rejected by pySigma | 2 |
+| Accepted subset but rejected by pySigma | 1 |
 
 These are reported as scope boundaries, not silently approximated. The two
 pySigma rejections are separated from SigmaMutant's own subset decisions.

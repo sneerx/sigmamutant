@@ -244,9 +244,8 @@
       "subset_supported": 4
     },
     "linux/process_creation": {
-      "evaluator_rejected": 1,
-      "evaluator_supported": 124,
-      "mutation_applicable": 124,
+      "evaluator_supported": 125,
+      "mutation_applicable": 125,
       "parsed": 144,
       "subset_rejected": 19,
       "subset_supported": 125
@@ -861,14 +860,14 @@
   "mutants_by_operator": {
     "condition_and_to_or": 825,
     "condition_remove_not": 620,
-    "delete_list_item": 27583,
-    "delete_predicate": 4525,
+    "delete_list_item": 27607,
+    "delete_predicate": 4551,
     "list_any_to_all": 2142,
-    "modifier_to_exact": 4908
+    "modifier_to_exact": 4934
   },
   "rejection_reasons": {
     "keyword_only_selector": 979,
-    "pysigma_rejected": 2,
+    "pysigma_rejected": 1,
     "unsupported_modifier": 77,
     "value_placeholder": 90
   },
@@ -885,20 +884,20 @@
     "url": "https://github.com/SigmaHQ/sigma"
   },
   "status_counts": {
-    "evaluator_rejected": 2,
-    "evaluator_supported": 2609,
-    "mutation_applicable": 2463,
+    "evaluator_rejected": 1,
+    "evaluator_supported": 2610,
+    "mutation_applicable": 2464,
     "parsed": 3757,
     "subset_rejected": 1146,
     "subset_supported": 2611,
     "supported_no_mutants": 146
   },
   "summary": {
-    "evaluator_support_rate": 0.6944370508384349,
-    "evaluator_supported": 2609,
-    "mutants_generated": 40603,
-    "mutation_applicability_rate": 0.6555762576523823,
-    "mutation_applicable": 2463,
+    "evaluator_support_rate": 0.6947032206547777,
+    "evaluator_supported": 2610,
+    "mutants_generated": 40679,
+    "mutation_applicability_rate": 0.655842427468725,
+    "mutation_applicable": 2464,
     "parsed": 3757,
     "rule_files": 3757,
     "subset_supported": 2611,

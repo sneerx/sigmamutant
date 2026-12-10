@@ -88,7 +88,11 @@ def discover_suites(target: str | Path, *, recursive: bool = False) -> tuple[Pat
         candidates = path.rglob(pattern) if recursive else path.glob(pattern)
         for candidate in candidates:
             if candidate.is_file() and not candidate.is_symlink():
-                found.add(candidate.resolve())
+                resolved = candidate.resolve()
+                # Windows junctions are not symlinks to is_symlink(), but rglob
+                # still walks them; never escape the requested target.
+                if resolved.is_relative_to(path):
+                    found.add(resolved)
     suites = tuple(sorted(found, key=lambda item: item.relative_to(path).as_posix()))
     if not suites:
         mode = "recursively" if recursive else "in the target directory"

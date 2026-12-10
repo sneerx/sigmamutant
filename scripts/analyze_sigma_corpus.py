@@ -68,6 +68,9 @@ def _safe_scope(root: Path, raw_scope: str) -> Path:
     scope = Path(raw_scope)
     if scope.is_absolute() or ".." in scope.parts:
         raise ValueError(f"scope must be a relative child path: {raw_scope}")
+    if (root / scope).is_symlink():
+        # resolve() follows links, so the check must happen before it.
+        raise ValueError(f"scope is not a regular directory: {raw_scope}")
     resolved = (root / scope).resolve()
     try:
         resolved.relative_to(root)

@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import shlex
+import sys
 import unicodedata
 from pathlib import Path
 from typing import Annotated
@@ -88,12 +91,23 @@ def _display_error(exc: Exception) -> str:
 
     message = str(exc)
     replacements = (
-        (str(Path.cwd().resolve()), "."),
-        (str(Path.home().resolve()), "~"),
+        (Path.cwd().resolve(), "."),
+        (Path.home().resolve(), "~"),
     )
-    for prefix, replacement in replacements:
-        if prefix and prefix != "/":
-            message = message.replace(prefix, replacement)
+    flags = re.IGNORECASE if os.name == "nt" else 0
+    for prefix_path, replacement in replacements:
+        if prefix_path == Path(prefix_path.anchor):
+            # Never rewrite a filesystem root such as "/" or "C:\".
+            continue
+        prefix = str(prefix_path).rstrip("\\/")
+        # Replace whole path segments only: "/work/proj" must not match
+        # "/work/proj-backup".
+        message = re.sub(
+            re.escape(prefix) + r"(?=[\\/]|$|[^\w.-])",
+            lambda _match, value=replacement: value,
+            message,
+            flags=flags,
+        )
     return _terminal_safe(message)
 
 
@@ -137,6 +151,24 @@ def main(
     ] = False,
 ) -> None:
     """Two-sided robustness testing for Sigma detection contracts."""
+    _tolerate_unencodable_output()
+
+
+def _tolerate_unencodable_output() -> None:
+    """Keep exit codes meaningful when the console cannot encode some text.
+
+    On a legacy Windows code page (cp1252, cp1254, ...) printing a rule title
+    or path with an unsupported character would otherwise raise
+    UnicodeEncodeError and exit 1, which means "below threshold".
+    """
+
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            try:
+                reconfigure(errors="replace")
+            except (OSError, ValueError):
+                pass
 
 
 def _render_result(result, *, artifacts: Path | None = None) -> None:
@@ -522,7 +554,9 @@ def _render_promotion(preview: PromotionPreview, *, wrote: bool) -> None:
         sort_keys=True,
         separators=(",", ":"),
     )
-    console.print("Fixture JSONL: ", Text(fixture_line), sep="")
+    # The event comes from an AI provider: neutralise bidi overrides and
+    # terminal control codes before a human reviews it.
+    console.print("Fixture JSONL: ", Text(_terminal_safe(fixture_line)), sep="")
     if wrote:
         console.print(
             "[green]RESULT: APPLIED[/green] — atomically appended to ",

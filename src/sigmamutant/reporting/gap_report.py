@@ -16,6 +16,7 @@ from sigmamutant.reporting._common import (
     suite_input_paths,
     to_primitive,
     write_text,
+    xml_safe,
 )
 
 _FILENAMES = ("gap-report.json", "gap-report.html", "gap-junit.xml")
@@ -133,24 +134,7 @@ border:1px solid var(--border); border-radius:8px; background:var(--panel); }
 
 
 def _escape(value: Any) -> str:
-    return html.escape(_xml_safe(value), quote=True)
-
-
-def _xml_safe(value: Any) -> str:
-    """Replace characters forbidden by XML 1.0 and unsafe UTF-8 surrogates."""
-
-    text = str(value)
-    return "".join(
-        character
-        if (
-            character in "\t\n\r"
-            or "\u0020" <= character <= "\ud7ff"
-            or "\ue000" <= character <= "\ufffd"
-            or "\U00010000" <= character <= "\U0010ffff"
-        )
-        else "\ufffd"
-        for character in text
-    )
+    return html.escape(xml_safe(value), quote=True)
 
 
 def _gap_json_text(value: Any) -> str:
@@ -248,7 +232,7 @@ def render_gap_junit(result: Any, suite: Any) -> str:
     root = ElementTree.Element(
         "testsuite",
         {
-            "name": _xml_safe(f"sigmamutant-gap:{payload['rule_title'] or 'untitled'}"),
+            "name": xml_safe(f"sigmamutant-gap:{payload['rule_title'] or 'untitled'}"),
             "tests": str(1 + len(variants) + (1 if errors else 0)),
             "failures": "0",
             "errors": "0",
@@ -302,10 +286,10 @@ def render_gap_junit(result: Any, suite: Any) -> str:
             root,
             "testcase",
             {
-                "classname": _xml_safe(
+                "classname": xml_safe(
                     f"sigmamutant.gap.{item['operator'] or 'variation'}"
                 ),
-                "name": _xml_safe(item["id"]),
+                "name": xml_safe(item["id"]),
                 "time": "0",
             },
         )

@@ -5,7 +5,13 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree
 
-from ._common import ensure_output_dir, result_payload, suite_input_paths, write_text
+from ._common import (
+    ensure_output_dir,
+    result_payload,
+    suite_input_paths,
+    write_text,
+    xml_safe,
+)
 
 
 def _details(value: Any) -> str:
@@ -18,8 +24,10 @@ def _add_text_element(
     text: str,
     **attributes: str,
 ) -> ElementTree.Element:
-    element = ElementTree.SubElement(parent, tag, attributes)
-    element.text = text
+    element = ElementTree.SubElement(
+        parent, tag, {key: xml_safe(value) for key, value in attributes.items()}
+    )
+    element.text = xml_safe(text)
     return element
 
 
@@ -36,7 +44,7 @@ def render_junit(result: Any, suite: Any) -> str:
     root = ElementTree.Element(
         "testsuite",
         {
-            "name": f"sigmamutant:{payload['rule_title'] or 'untitled'}",
+            "name": xml_safe(f"sigmamutant:{payload['rule_title'] or 'untitled'}"),
             "tests": str(tests),
             "failures": "0",
             "errors": "0",
@@ -58,7 +66,9 @@ def render_junit(result: Any, suite: Any) -> str:
             "property",
             {
                 "name": name,
-                "value": str(value).lower() if isinstance(value, bool) else str(value),
+                "value": xml_safe(
+                    str(value).lower() if isinstance(value, bool) else str(value)
+                ),
             },
         )
 
@@ -84,8 +94,10 @@ def render_junit(result: Any, suite: Any) -> str:
             root,
             "testcase",
             {
-                "classname": f"sigmamutant.{mutant['operator'] or 'mutation'}",
-                "name": str(mutant["id"]),
+                "classname": xml_safe(
+                    f"sigmamutant.{mutant['operator'] or 'mutation'}"
+                ),
+                "name": xml_safe(mutant["id"]),
                 "time": "0",
             },
         )

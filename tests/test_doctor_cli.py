@@ -16,6 +16,7 @@ CORE_VERSIONS = {
     "azuma": "0.7.3",
     "pysigma": "1.5.0",
     "pydantic": "2.12.5",
+    "pyyaml": "6.0.3",
     "rich": "14.2.0",
     "ruamel.yaml": "0.18.16",
     "typer": "0.21.0",
