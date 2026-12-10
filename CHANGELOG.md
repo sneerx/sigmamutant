@@ -11,7 +11,9 @@ All notable changes to SigmaMutant are documented here. The format follows
 - Rules are now serialized for pySigma and Azuma with PyYAML, so quoted values
   such as `'yes'`, `'off'` or `'1:30'` are no longer re-read as booleans or
   integers and no longer fail a correct baseline. PyYAML is now a declared core
-  dependency and is checked by `doctor`.
+  dependency and is checked by `doctor`. The pinned SigmaHQ study now accepts
+  one more rule (`proc_creation_lnx_security_tools_disabling.yml`, which
+  quotes `'off'`): 2,610 supported, 2,464 mutable, 40,679 mutation sites.
 - Fixture JSONL tolerates a UTF-8 BOM and no longer splits lines on Unicode
   separators such as U+2028 that JSON allows inside strings.
 - Suite `version` must be the integer `1`; `true` and `1.0` are rejected.

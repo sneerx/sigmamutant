@@ -268,8 +268,8 @@ synthetic, and inert. This controlled fixture-quality evaluation is not a
 production precision/recall or whole-Sigma compatibility claim.
 
 A separate external applicability scan pins the public `SigmaHQ/sigma` corpus
-at one commit. Of 3,757 rule files, 2,609 (`69.4%`) passed the current
-fail-closed evaluator stack and 2,463 (`65.6%`) exposed at least one of 40,603
+at one commit. Of 3,757 rule files, 2,610 (`69.5%`) passed the current
+fail-closed evaluator stack and 2,464 (`65.6%`) exposed at least one of 40,679
 deterministic mutation sites. This measures rule-subset and operator reach—not
 fixture quality or detection accuracy. See the
 [method and results](docs/sigmahq-compatibility.md) and
