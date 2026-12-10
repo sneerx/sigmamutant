@@ -171,6 +171,23 @@ def to_primitive(value: Any, *, _seen: set[int] | None = None) -> Any:
     return f"<{type(value).__module__}.{type(value).__qualname__}>"
 
 
+def xml_safe(value: Any) -> str:
+    """Replace characters forbidden by XML 1.0 and unsafe UTF-8 surrogates."""
+
+    text = str(value)
+    return "".join(
+        character
+        if (
+            character in "\t\n\r"
+            or "\u0020" <= character <= "\ud7ff"
+            or "\ue000" <= character <= "\ufffd"
+            or "\U00010000" <= character <= "\U0010ffff"
+        )
+        else "\ufffd"
+        for character in text
+    )
+
+
 def json_text(value: Any) -> str:
     return (
         json.dumps(

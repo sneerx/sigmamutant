@@ -5,6 +5,7 @@ from __future__ import annotations
 from html import escape
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
 from xml.etree import ElementTree
 
 from sigmamutant.reporting._common import (
@@ -12,6 +13,7 @@ from sigmamutant.reporting._common import (
     json_text,
     preflight_managed_paths,
     write_text,
+    xml_safe,
 )
 
 if TYPE_CHECKING:
@@ -70,7 +72,7 @@ def _render_html(batch: BatchRunResult) -> str:
         evidence = (
             "-"
             if item["status"] == "error"
-            else f'<a href="{escape(report)}">report</a>'
+            else f'<a href="{escape(quote(report))}">report</a>'
         )
         error = item["error"] or "; ".join(item["errors"])
         rows.append(
@@ -122,7 +124,7 @@ def _render_junit(batch: BatchRunResult) -> str:
             "testcase",
             {
                 "classname": "sigmamutant.check",
-                "name": entry.display_path,
+                "name": xml_safe(entry.display_path),
                 "time": "0",
             },
         )
@@ -135,7 +137,7 @@ def _render_junit(batch: BatchRunResult) -> str:
                 "error",
                 {"message": "suite execution error", "type": "SuiteExecutionError"},
             )
-            element.text = details
+            element.text = xml_safe(details)
         elif entry.status == "failed":
             assert entry.result is not None
             element = ElementTree.SubElement(

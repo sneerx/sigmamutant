@@ -132,7 +132,9 @@ def analyze_detection_gaps(
     if not corpus:
         input_errors.append("Detection-gap analysis requires labelled fixtures.")
     ids = [fixture.id for fixture in corpus]
-    duplicates = sorted({fixture_id for fixture_id in ids if ids.count(fixture_id) > 1})
+    # Ids are validated below; label them first so bad ids cannot crash sorting.
+    labels = [item if isinstance(item, str) else repr(item) for item in ids]
+    duplicates = sorted({label for label in labels if labels.count(label) > 1})
     if duplicates:
         input_errors.append(f"Fixture ids must be unique: {', '.join(duplicates)}")
     if not any(fixture.expected for fixture in corpus):

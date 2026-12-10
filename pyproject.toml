@@ -34,6 +34,7 @@ dependencies = [
   "azuma==0.7.3",
   "pysigma>=1.4.0,<2",
   "pydantic>=2.7,<3",
+  "pyyaml>=6,<7",
   "rich>=13.7,<15",
   "ruamel.yaml>=0.18.6,<0.19",
   "typer>=0.12,<1",

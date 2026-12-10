@@ -276,6 +276,25 @@ def _atomic_write(
         raise
 
 
+def _require_replaceable_proposal(destination: Path) -> None:
+    """Let --force replace only an earlier one-line export, never a corpus or rule."""
+
+    try:
+        lines = [
+            line
+            for line in destination.read_bytes().decode("utf-8-sig").split("\n")
+            if line.strip()
+        ]
+        value = json.loads(lines[0]) if len(lines) == 1 else None
+    except (OSError, UnicodeDecodeError, ValueError):
+        value = None
+    if not isinstance(value, dict) or set(value) != {"id", "expected", "event"}:
+        raise FixturePromotionError(
+            f"Refusing to replace {destination}: --force only replaces an earlier "
+            "one-line fixture proposal, not a fixture corpus or other file"
+        )
+
+
 def export_fixture(
     evidence_path: str | Path,
     candidate_id: str,
@@ -300,10 +319,12 @@ def export_fixture(
         (evidence,),
         error_type=FixturePromotionError,
     )
-    if destination.exists() and not overwrite:
-        raise FixturePromotionError(
-            f"Output already exists: {destination}; pass --force to replace it"
-        )
+    if destination.exists():
+        if not overwrite:
+            raise FixturePromotionError(
+                f"Output already exists: {destination}; pass --force to replace it"
+            )
+        _require_replaceable_proposal(destination)
     _atomic_write(
         destination,
         _fixture_line(fixture).encode("utf-8"),
@@ -529,8 +550,12 @@ def apply_fixture(
         )
     _assert_promotion_inputs(preview)
     existing = suite.fixtures_bytes
-    separator = b"" if not existing or existing.endswith(b"\n") else b"\n"
-    updated = existing + separator + _fixture_line(preview.fixture).encode("utf-8")
+    newline = b"\r\n" if b"\r\n" in existing else b"\n"
+    separator = b"" if not existing or existing.endswith(b"\n") else newline
+    line = _fixture_line(preview.fixture).encode("utf-8")
+    if newline != b"\n" and line.endswith(b"\n"):
+        line = line[:-1] + newline
+    updated = existing + separator + line
     mode = stat.S_IMODE(preview.fixture_path.stat().st_mode)
     _atomic_write(
         preview.fixture_path,

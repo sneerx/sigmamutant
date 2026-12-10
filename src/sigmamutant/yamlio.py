@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from io import StringIO
 from typing import Any
 
+import yaml
 from ruamel.yaml import YAML
 
 from sigmamutant.errors import RuleError
@@ -35,7 +35,17 @@ def load_single_yaml(text: str, *, source: str = "YAML") -> dict[str, Any]:
 
 
 def dump_yaml(document: dict[str, Any]) -> str:
-    parser = _yaml()
-    stream = StringIO()
-    parser.dump(document, stream)
-    return stream.getvalue()
+    """Serialize for pySigma and Azuma, which both re-parse with PyYAML.
+
+    PyYAML follows YAML 1.1, so strings such as ``yes``, ``off`` or ``1:30`` must
+    be quoted; ruamel's YAML 1.2 emitter leaves them bare and they would be read
+    back as booleans or integers.
+    """
+
+    return yaml.safe_dump(
+        document,
+        sort_keys=False,
+        allow_unicode=True,
+        default_flow_style=False,
+        width=4096,
+    )

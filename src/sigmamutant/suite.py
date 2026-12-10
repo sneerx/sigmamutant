@@ -64,7 +64,8 @@ def _parse_config(document: dict[str, Any]) -> SuiteConfig:
     unknown = sorted(set(document) - allowed)
     if unknown:
         raise SuiteError(f"Unknown suite field(s): {', '.join(map(str, unknown))}")
-    if document.get("version") != 1:
+    version = document.get("version")
+    if type(version) is not int or version != 1:
         raise SuiteError("Suite version must be 1")
     rule = document.get("rule")
     fixtures = document.get("fixtures")
@@ -188,7 +189,12 @@ def _read_fixtures_bytes(path: Path) -> bytes:
 
 def _parse_fixtures(content: bytes, path: Path) -> tuple[Fixture, ...]:
     try:
-        lines = content.decode("utf-8").splitlines()
+        # utf-8-sig tolerates the BOM that Windows editors and PowerShell add.
+        # Split on "\n" only: str.splitlines() also breaks on U+2028 and
+        # similar separators, which JSON allows raw inside strings.
+        lines = [
+            line.removesuffix("\r") for line in content.decode("utf-8-sig").split("\n")
+        ]
     except UnicodeDecodeError as exc:
         raise SuiteError(f"Fixtures file {path} must be UTF-8") from exc
     fixtures = tuple(

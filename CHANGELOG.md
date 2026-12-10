@@ -6,6 +6,32 @@ All notable changes to SigmaMutant are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Rules are now serialized for pySigma and Azuma with PyYAML, so quoted values
+  such as `'yes'`, `'off'` or `'1:30'` are no longer re-read as booleans or
+  integers and no longer fail a correct baseline. PyYAML is now a declared core
+  dependency and is checked by `doctor`.
+- Fixture JSONL tolerates a UTF-8 BOM and no longer splits lines on Unicode
+  separators such as U+2028 that JSON allows inside strings.
+- Suite `version` must be the integer `1`; `true` and `1.0` are rejected.
+- `check --recursive` no longer aborts when a Windows directory junction points
+  outside the target; such suites are skipped.
+- Mutation and aggregate JUnit XML stay well-formed when a rule title, mutant,
+  or suite path contains XML-forbidden control characters, and aggregate HTML
+  evidence links are URL-encoded.
+- Event-gap analysis reports non-string duplicate fixture ids as input errors
+  instead of raising `TypeError`.
+- The CLI no longer exits 1 with `UnicodeEncodeError` on legacy Windows code
+  pages; unencodable characters are replaced.
+- Error messages only shorten whole working-directory or home path segments,
+  never filesystem roots or sibling directories such as `proj-backup`.
+- `export-fixture --force` refuses to overwrite anything but an earlier one-line
+  fixture proposal, so it can no longer replace a fixture corpus or rule.
+- `apply-fixture` keeps CRLF line endings in a CRLF corpus, and its preview
+  neutralises bidi and terminal control characters in AI-proposed events.
+- `analyze_sigma_corpus.py` now rejects a symlinked scope before resolving it.
+
 ## [1.0.0] - 2026-08-25
 
 ### Added

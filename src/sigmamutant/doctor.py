@@ -32,6 +32,7 @@ CORE_REQUIREMENTS = (
     CoreRequirement("azuma", "azuma", "==0.7.3", exact="0.7.3"),
     CoreRequirement("pysigma", "sigma", ">=1.4.0,<2", (1, 4, 0), (2,)),
     CoreRequirement("pydantic", "pydantic", ">=2.7,<3", (2, 7), (3,)),
+    CoreRequirement("pyyaml", "yaml", ">=6,<7", (6,), (7,)),
     CoreRequirement("rich", "rich", ">=13.7,<15", (13, 7), (15,)),
     CoreRequirement(
         "ruamel.yaml",
